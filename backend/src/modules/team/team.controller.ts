@@ -20,11 +20,12 @@ import { CurrentUser } from '../../common/decorators/current-user.decorator.js';
 import { UpdateRoleDto } from './dto/update-role.dto.js';
 
 @Controller('team')
+@UseGuards(JwtAuthGuard)
 export class TeamController {
   constructor(private readonly teamService: TeamService) { }
 
   @Post(":expoId/invitations")
-  @UseGuards(JwtAuthGuard, ExpoAccessGuard)
+  @UseGuards(ExpoAccessGuard)
   @Roles(ExpoRole.Admin)
   @HttpCode(HttpStatus.CREATED)
   async sendInvitation(
@@ -38,41 +39,39 @@ export class TeamController {
   }
 
   @Post("invitations/:id/accept")
-  @UseGuards(JwtAuthGuard)
   @HttpCode(HttpStatus.OK)
   async acceptInvitation(@Param('id') id: string, @CurrentUser('userId') inviteeId: string): Promise<{ message: string }> {
     return this.teamService.acceptInvitation(id, inviteeId)
   }
 
   @Post("invitations/:id/decline")
-  @UseGuards(JwtAuthGuard)
   @HttpCode(HttpStatus.OK)
   async declineInvitation(@Param('id') id: string, @CurrentUser('userId') inviteeId: string): Promise<{ message: string }> {
     return this.teamService.declineInvitation(id, inviteeId)
   }
 
   @Post(":expoId/invitations/:id/revoke")
-  @UseGuards(JwtAuthGuard)
+  @UseGuards(ExpoAccessGuard)
+  @Roles(ExpoRole.Admin)
   @HttpCode(HttpStatus.OK)
   async revokeInvitation(@Param('id') id: string, @Param('expoId') expoId: string, @CurrentUser('userId') userId: string): Promise<{ message: string }> {
     return this.teamService.revokeInvitation(id, userId)
   }
 
   @Get('invitations/me')
-  @UseGuards(JwtAuthGuard)
   async getInvitationByUser(@CurrentUser('userId') userId: string): Promise<InvitationResponseDto[]> {
     return this.teamService.getInvitationByUser(userId)
   }
 
   @Get(':expoId/invitations')
-  @UseGuards(JwtAuthGuard, ExpoAccessGuard)
+  @UseGuards(ExpoAccessGuard)
   @Roles(ExpoRole.Admin)
   async getInvitationByAdmin(@Param('expoId') expoId: string): Promise<InvitationResponseDto[]> {
     return this.teamService.getInvitationByAdmin(expoId)
   }
 
   @Patch(':expoId/members/:memberId/role')
-  @UseGuards(JwtAuthGuard, ExpoAccessGuard)
+  @UseGuards(ExpoAccessGuard)
   @Roles(ExpoRole.Admin)
   async roleManagement(
     @Param('expoId') expoId: string,

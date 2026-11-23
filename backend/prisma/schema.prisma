@@ -36,6 +36,23 @@ enum MembershipStatus {
   Removed
 }
 
+enum ExhibitorStatus {
+  Invited
+  Confirmed
+  Withdrawn
+}
+
+enum AllocationStatus {
+  Active
+  Released
+}
+
+enum BoothStatus {
+  Available
+  Unavailable
+  Reserved
+}
+
 model User {
   id           String   @id @default(cuid())
   username     String   @unique
@@ -46,10 +63,11 @@ model User {
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 
-  createdExpos        Expo[]           @relation("CreatedExpos")
+  createdExpos        Expo[]            @relation("CreatedExpos")
   memberships         ExpoMembership[]
-  sentInvitations     Invitation[]     @relation("SentInvitations")
-  receivedInvitations Invitation[]     @relation("ReceivedInvitations")
+  sentInvitations     Invitation[]      @relation("SentInvitations")
+  receivedInvitations Invitation[]      @relation("ReceivedInvitations")
+  boothAllocations    BoothAllocation[]
 
   @@map("users")
 }
@@ -73,9 +91,11 @@ model Expo {
   createdAt            DateTime   @default(now())
   updatedAt            DateTime   @updatedAt
 
-  categories  ExpoCategory[]
-  memberships ExpoMembership[]
-  invitations Invitation[]
+  categories    ExpoCategory[]
+  memberships   ExpoMembership[]
+  invitations   Invitation[]
+  exhibitors    Exhibitor[]
+  showcaseZones ShowcaseZone[]
 
   @@map("expos")
 }
@@ -137,4 +157,77 @@ model Invitation {
   @@index([expoId, inviteeUserId])
   @@index([inviteeUserId, status])
   @@map("invitations")
+}
+
+model Exhibitor {
+  id           String          @id @default(cuid())
+  expoId       String
+  companyName  String
+  contactName  String
+  contactEmail String
+  contactPhone String?
+  websiteUrl   String?
+  description  String?
+  category     String?
+  status       ExhibitorStatus @default(Invited)
+  createdAt    DateTime        @default(now())
+  updatedAt    DateTime        @updatedAt
+
+  allocations BoothAllocation[]
+  expo        Expo              @relation(fields: [expoId], references: [id], onDelete: Cascade)
+
+  @@index([expoId])
+  @@map("exhibitors")
+}
+
+model ShowcaseZone {
+  id          String   @id @default(cuid())
+  expoId      String
+  name        String
+  description String?
+  position    Int?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  expo   Expo    @relation(fields: [expoId], references: [id], onDelete: Cascade)
+  booths Booth[]
+
+  @@unique([expoId, name])
+  @@map("showcase_zones")
+}
+
+model BoothAllocation {
+  id            String           @id @default(cuid())
+  boothId       String
+  exhibitorId   String
+  allocatedById String
+  status        AllocationStatus @default(Active)
+  allocatedAt   DateTime         @default(now())
+  releasedAt    DateTime?
+
+  booth       Booth     @relation(fields: [boothId], references: [id], onDelete: Cascade)
+  exhibitor   Exhibitor @relation(fields: [exhibitorId], references: [id], onDelete: Cascade)
+  allocatedBy User      @relation(fields: [allocatedById], references: [id], onDelete: Cascade)
+
+  @@index([boothId])
+  @@index([exhibitorId])
+  @@index([allocatedById])
+  @@map("booth_allocations")
+}
+
+model Booth {
+  id              String      @id @default(cuid())
+  zoneId          String
+  boothCode       String
+  status          BoothStatus @default(Available)
+  description     String?
+  sizeDescription String?
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+
+  zone        ShowcaseZone      @relation(fields: [zoneId], references: [id], onDelete: Cascade)
+  allocations BoothAllocation[]
+
+  @@unique([zoneId, boothCode])
+  @@map("booths")
 }
