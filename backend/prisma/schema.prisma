@@ -53,6 +53,18 @@ enum BoothStatus {
   Reserved
 }
 
+enum TaskStatus {
+  ToDo
+  InProgress
+  Completed
+}
+
+enum TaskPriority {
+  Low
+  Medium
+  High
+}
+
 model User {
   id           String   @id @default(cuid())
   username     String   @unique
@@ -63,11 +75,15 @@ model User {
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 
-  createdExpos        Expo[]            @relation("CreatedExpos")
-  memberships         ExpoMembership[]
-  sentInvitations     Invitation[]      @relation("SentInvitations")
-  receivedInvitations Invitation[]      @relation("ReceivedInvitations")
-  boothAllocations    BoothAllocation[]
+  createdExpos            Expo[]              @relation("CreatedExpos")
+  memberships             ExpoMembership[]
+  sentInvitations         Invitation[]        @relation("SentInvitations")
+  receivedInvitations     Invitation[]        @relation("ReceivedInvitations")
+  boothAllocations        BoothAllocation[]
+  assignedTasks           Task[]              @relation("AssignedTasks")
+  createdTasks            Task[]              @relation("CreatedTasks")
+  completedChecklistItems TaskChecklistItem[] @relation("CompletedChecklistItems")
+  taskComments            TaskComment[]
 
   @@map("users")
 }
@@ -96,6 +112,7 @@ model Expo {
   invitations   Invitation[]
   exhibitors    Exhibitor[]
   showcaseZones ShowcaseZone[]
+  tasks         Task[]
 
   @@map("expos")
 }
@@ -230,4 +247,62 @@ model Booth {
 
   @@unique([zoneId, boothCode])
   @@map("booths")
+}
+
+model Task {
+  id          String       @id @default(cuid())
+  expoId      String
+  createdById String
+  assigneeId  String
+  title       String
+  description String?
+  priority    TaskPriority @default(Medium)
+  status      TaskStatus   @default(ToDo)
+  deadline    DateTime?
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  expo           Expo                @relation(fields: [expoId], references: [id], onDelete: Cascade)
+  assignee       User                @relation("AssignedTasks", fields: [assigneeId], references: [id], onDelete: Cascade)
+  createdBy      User                @relation("CreatedTasks", fields: [createdById], references: [id], onDelete: Cascade)
+  checklistItems TaskChecklistItem[]
+  comments       TaskComment[]
+
+  @@index([expoId])
+  @@index([assigneeId])
+  @@index([createdById])
+  @@map("tasks")
+}
+
+model TaskChecklistItem {
+  id            String    @id @default(cuid())
+  taskId        String
+  title         String
+  isCompleted   Boolean   @default(false)
+  position      Int       @default(0)
+  completedById String?
+  completedAt   DateTime?
+
+  task        Task  @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  completedBy User? @relation("CompletedChecklistItems", fields: [completedById], references: [id], onDelete: SetNull)
+
+  @@index([taskId])
+  @@index([completedById])
+  @@map("task_checklists")
+}
+
+model TaskComment {
+  id        String   @id @default(cuid())
+  taskId    String
+  authorId  String
+  comment   String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  task   Task @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  author User @relation(fields: [authorId], references: [id], onDelete: Cascade)
+
+  @@index([taskId])
+  @@index([authorId])
+  @@map("task_comments")
 }

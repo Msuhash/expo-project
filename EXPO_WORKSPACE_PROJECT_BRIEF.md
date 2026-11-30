@@ -380,7 +380,7 @@ Rules: invitee is an existing registered platform user; inviter must be an Admin
 - `assigneeId` — optional if unassigned tasks are allowed
 - `title`
 - `description` — optional
-- `type` — `Checklist`, `Progress`
+- `type` — `Checklist`, `Progress` (we will add progress in future development and for mvp checklist type of task is enough)
 - `priority` — `Low`, `Medium`, `High`
 - `status` — `ToDo`, `InProgress`, `Completed`
 - `progress` — optional/conditional for Progress tasks (0–100)
@@ -406,7 +406,7 @@ Rules: only Checklist tasks can have checklist items; completion metadata should
 - `id`
 - `taskId`
 - `authorId`
-- `content`
+- `comment`
 - `createdAt`, `updatedAt`
 
 Rules: author must be an active member with access to the task. Apply the task access policy consistently.
