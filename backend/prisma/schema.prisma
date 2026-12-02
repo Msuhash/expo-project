@@ -84,6 +84,7 @@ model User {
   createdTasks            Task[]              @relation("CreatedTasks")
   completedChecklistItems TaskChecklistItem[] @relation("CompletedChecklistItems")
   taskComments            TaskComment[]
+  discussionMessages      DiscussionMessage[]
 
   @@map("users")
 }
@@ -112,7 +113,8 @@ model Expo {
   invitations   Invitation[]
   exhibitors    Exhibitor[]
   showcaseZones ShowcaseZone[]
-  tasks         Task[]
+  tasks              Task[]
+  discussionMessages DiscussionMessage[]
 
   @@map("expos")
 }
@@ -305,4 +307,20 @@ model TaskComment {
   @@index([taskId])
   @@index([authorId])
   @@map("task_comments")
+}
+
+model DiscussionMessage {
+  id        String   @id @default(cuid())
+  expoId    String
+  senderId  String
+  content   String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  expo   Expo @relation(fields: [expoId], references: [id], onDelete: Cascade)
+  sender User @relation(fields: [senderId], references: [id], onDelete: Cascade)
+
+  @@index([expoId, createdAt])
+  @@index([senderId])
+  @@map("discussion_messages")
 }

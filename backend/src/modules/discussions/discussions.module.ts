@@ -5,5 +5,6 @@ import { DiscussionsController } from './discussions.controller.js';
 @Module({
   controllers: [DiscussionsController],
   providers: [DiscussionsService],
+  exports: [DiscussionsService],
 })
 export class DiscussionsModule {}
