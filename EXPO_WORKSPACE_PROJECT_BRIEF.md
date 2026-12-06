@@ -537,7 +537,7 @@ Rules: unique `(sessionId, speakerId)`; session and speaker must belong to the s
 - `email`
 - `phone` — optional
 - `organization` — optional
-- `visitorType` — optional
+- `visitorType` — optional (is it needed?)
 - `registrationStatus` — `Registered`, `Cancelled`
 - `attendanceStatus` — `NotCheckedIn`, `CheckedIn`
 - `registeredAt`

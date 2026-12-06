@@ -65,6 +65,36 @@ enum TaskPriority {
   High
 }
 
+enum RegistrationStatus {
+  Registered
+  Cancelled
+}
+
+enum AttendanceStatus {
+  NotCheckedIn
+  CheckedIn
+}
+
+enum SessionType {
+  Presentation
+  Speech
+  Panel
+  Demonstration
+}
+
+enum SessionStatus {
+  Scheduled
+  Cancelled
+  Completed
+}
+
+enum ParticipantRole {
+  Speaker
+  Presenter
+  Panelist
+  Moderator
+}
+
 model User {
   id           String   @id @default(cuid())
   username     String   @unique
@@ -85,6 +115,7 @@ model User {
   completedChecklistItems TaskChecklistItem[] @relation("CompletedChecklistItems")
   taskComments            TaskComment[]
   discussionMessages      DiscussionMessage[]
+  createdSessions         Session[]           @relation("CreatedSessions")
 
   @@map("users")
 }
@@ -114,7 +145,10 @@ model Expo {
   exhibitors    Exhibitor[]
   showcaseZones ShowcaseZone[]
   tasks              Task[]
-  discussionMessages DiscussionMessage[]
+  discussionMessages   DiscussionMessage[]
+  visitorRegistrations VisitorRegistration[]
+  stages               Stage[]
+  sessions             Session[]
 
   @@map("expos")
 }
@@ -323,4 +357,81 @@ model DiscussionMessage {
   @@index([expoId, createdAt])
   @@index([senderId])
   @@map("discussion_messages")
+}
+
+model VisitorRegistration {
+  id                 String             @id @default(cuid())
+  expoId             String
+  fullName           String
+  email              String
+  phone              String?
+  organization       String?
+  registrationStatus RegistrationStatus @default(Registered)
+  attendanceStatus   AttendanceStatus   @default(NotCheckedIn)
+  registeredAt       DateTime           @default(now())
+  checkedInAt        DateTime?
+  updatedAt          DateTime           @updatedAt
+
+  expo               Expo @relation(fields: [expoId], references: [id], onDelete: Cascade)
+
+  @@index([expoId, email])
+  @@index([expoId, registrationStatus])
+  @@map("visitor_registrations")
+}
+
+model Stage {
+  id          String   @id @default(cuid())
+  expoId      String
+  name        String
+  description String?
+  capacity    Int?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  expo     Expo      @relation(fields: [expoId], references: [id], onDelete: Cascade)
+  sessions Session[]
+
+  @@unique([expoId, name])
+  @@map("stages")
+}
+
+model Session {
+  id          String        @id @default(cuid())
+  expoId      String
+  stageId     String
+  createdById String
+  title       String
+  description String?
+  type        SessionType
+  startAt     DateTime
+  endAt       DateTime
+  status      SessionStatus @default(Scheduled)
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  expo         Expo                 @relation(fields: [expoId], references: [id], onDelete: Cascade)
+  stage        Stage                @relation(fields: [stageId], references: [id], onDelete: Cascade)
+  createdBy    User                 @relation("CreatedSessions", fields: [createdById], references: [id], onDelete: Cascade)
+  participants SessionParticipant[]
+
+  @@index([expoId])
+  @@index([stageId, startAt, endAt])
+  @@index([createdById])
+  @@map("sessions")
+}
+
+model SessionParticipant {
+  id              String          @id @default(cuid())
+  sessionId       String
+  name            String
+  organization    String?
+  bio             String?
+  participantRole ParticipantRole @default(Speaker)
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+
+  session Session @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@index([sessionId])
+  @@map("session_participants")
 }
