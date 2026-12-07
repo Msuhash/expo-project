@@ -11,7 +11,6 @@ import { ExhibitorsModule } from './modules/exhibitors/exhibitors.module.js';
 import { AgendaModule } from './modules/agenda/agenda.module.js';
 import { RegistrationsModule } from './modules/registrations/registrations.module.js';
 import { DashboardModule } from './modules/dashboard/dashboard.module.js';
-import { ActivityModule } from './modules/activity/activity.module.js';
 
 
 @Module({
@@ -28,7 +27,6 @@ import { ActivityModule } from './modules/activity/activity.module.js';
     AgendaModule,
     RegistrationsModule,
     DashboardModule,
-    ActivityModule,
   ],
   controllers: [],
   providers: [],
