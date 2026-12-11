@@ -6,10 +6,11 @@ import Link from "next/link";
 import { Menu, X } from "lucide-react";
 
 const NAV_LINKS = [
-  { label: "Features", href: "#features" },
-  { label: "How It Works", href: "#how-it-works" },
-  { label: "Solutions", href: "#solutions" },
-  { label: "About", href: "#about" },
+  { label: "Features", href: "#features", isRoute: false },
+  { label: "How It Works", href: "#how-it-works", isRoute: false },
+  { label: "Solutions", href: "#solutions", isRoute: false },
+  { label: "About", href: "#about", isRoute: false },
+  { label: "Explore Expos", href: "/public/expos", isRoute: true },
 ] as const;
 
 export function LandingNavbar() {
@@ -17,11 +18,11 @@ export function LandingNavbar() {
 
   return (
     <header className="sticky top-0 z-40 w-full bg-warm-ivory border-b border-ivory-border">
-      <div className="max-w-7xl mx-auto px-gutter-md lg:px-gutter-lg h-20 flex items-center justify-between gap-3 lg:gap-gutter-lg">
+      <div className="max-w-7xl mx-auto px-gutter-md lg:px-gutter-lg h-20 flex items-center justify-between gap-2 lg:gap-gutter-lg">
         {/* Left: Logo + Brand Title */}
         <Link
           href="/"
-          className="flex items-center gap-2.5 lg:gap-3 group shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink-black rounded"
+          className="flex items-center gap-2 lg:gap-3 group shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink-black rounded"
         >
           <Image
             src="/landing_logo.png"
@@ -29,9 +30,9 @@ export function LandingNavbar() {
             width={862}
             height={595}
             priority
-            className="h-8 w-[46px] lg:h-9 lg:w-[52px] rounded border border-ivory-border bg-[#f7f2e7] object-cover shrink-0"
+            className="h-8 w-[44px] lg:h-9 lg:w-[52px] rounded border border-ivory-border bg-[#f7f2e7] object-cover shrink-0"
           />
-          <span className="font-title text-[15px] lg:text-title-md font-semibold text-ink-black tracking-tight whitespace-nowrap">
+          <span className="font-title text-[14px] lg:text-title-md font-semibold text-ink-black tracking-tight whitespace-nowrap">
             Expo Workspace
           </span>
         </Link>
@@ -39,30 +40,40 @@ export function LandingNavbar() {
         {/* Center: Primary Navigation */}
         <nav
           aria-label="Primary navigation"
-          className="hidden md:flex items-center gap-4 lg:gap-gutter-xl"
+          className="hidden md:flex items-center gap-3 lg:gap-6 xl:gap-gutter-xl"
         >
-          {NAV_LINKS.map((link) => (
-            <a
-              key={link.href}
-              href={link.href}
-              className="font-label text-[13px] lg:text-label-lg font-semibold text-ink-black hover:text-dusty-teal-deep transition-colors duration-150 ease-out whitespace-nowrap"
-            >
-              {link.label}
-            </a>
-          ))}
+          {NAV_LINKS.map((link) =>
+            link.isRoute ? (
+              <Link
+                key={link.href}
+                href={link.href}
+                className="font-label text-[13px] lg:text-label-lg font-semibold text-dusty-teal-deep hover:text-ink-black transition-colors duration-150 ease-out whitespace-nowrap"
+              >
+                {link.label}
+              </Link>
+            ) : (
+              <a
+                key={link.href}
+                href={link.href}
+                className="font-label text-[13px] lg:text-label-lg font-semibold text-ink-black hover:text-dusty-teal-deep transition-colors duration-150 ease-out whitespace-nowrap"
+              >
+                {link.label}
+              </a>
+            ),
+          )}
         </nav>
 
         {/* Right: Actions */}
-        <div className="hidden md:flex items-center gap-2 lg:gap-gutter-md shrink-0">
+        <div className="hidden md:flex items-center gap-1.5 lg:gap-gutter-md shrink-0">
           <Link
             href="/login"
-            className="inline-flex items-center justify-center px-3 lg:px-gutter-md py-2 lg:py-3 rounded text-ink-black font-label text-[13px] lg:text-label-lg font-semibold transition-colors duration-150 ease-out hover:bg-ivory-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink-black whitespace-nowrap"
+            className="inline-flex items-center justify-center px-2.5 lg:px-gutter-md py-2 lg:py-3 rounded text-ink-black font-label text-[13px] lg:text-label-lg font-semibold transition-colors duration-150 ease-out hover:bg-ivory-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink-black whitespace-nowrap"
           >
             Sign In
           </Link>
           <Link
             href="/signup"
-            className="inline-flex items-center justify-center px-4 lg:px-gutter-lg py-2 lg:py-3 rounded bg-dusty-teal text-on-dusty-teal font-label text-[13px] lg:text-label-lg font-semibold transition-colors duration-150 ease-out hover:bg-dusty-teal-deep hover:text-on-ink-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink-black whitespace-nowrap"
+            className="inline-flex items-center justify-center px-3 lg:px-gutter-lg py-2 lg:py-3 rounded bg-dusty-teal text-on-dusty-teal font-label text-[13px] lg:text-label-lg font-semibold transition-colors duration-150 ease-out hover:bg-dusty-teal-deep hover:text-on-ink-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink-black whitespace-nowrap"
           >
             Get Started
           </Link>
@@ -95,16 +106,27 @@ export function LandingNavbar() {
             aria-label="Mobile navigation"
             className="flex flex-col gap-gutter-md"
           >
-            {NAV_LINKS.map((link) => (
-              <a
-                key={link.href}
-                href={link.href}
-                onClick={() => setMobileMenuOpen(false)}
-                className="font-label text-label-lg text-ink-black hover:text-dusty-teal-deep py-1 transition-colors duration-150 ease-out"
-              >
-                {link.label}
-              </a>
-            ))}
+            {NAV_LINKS.map((link) =>
+              link.isRoute ? (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="font-label text-label-lg text-dusty-teal-deep hover:text-ink-black py-1 transition-colors duration-150 ease-out"
+                >
+                  {link.label}
+                </Link>
+              ) : (
+                <a
+                  key={link.href}
+                  href={link.href}
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="font-label text-label-lg text-ink-black hover:text-dusty-teal-deep py-1 transition-colors duration-150 ease-out"
+                >
+                  {link.label}
+                </a>
+              ),
+            )}
             <div className="pt-gutter-md border-t border-ivory-border flex flex-col sm:flex-row items-stretch sm:items-center gap-gutter-md">
               <Link
                 href="/login"

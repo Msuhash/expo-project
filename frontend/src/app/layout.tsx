@@ -7,6 +7,8 @@ import {
   Source_Code_Pro,
 } from "next/font/google";
 import "./globals.css";
+import { Toaster } from "sonner";
+import { AuthProvider } from "@/context/auth-context";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -49,7 +51,32 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       suppressHydrationWarning
       className={`${geistSans.variable} ${geistMono.variable} ${bitter.variable} ${instrumentSans.variable} ${sourceCodePro.variable} h-full scroll-smooth antialiased`}
     >
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="min-h-full flex flex-col">
+        <AuthProvider>
+          {children}
+          <Toaster
+            position="top-right"
+            closeButton
+            toastOptions={{
+              style: {
+                backgroundColor: "#091315",
+                color: "#eae4d4",
+                border: "1px solid #3e494b",
+                borderRadius: "12px",
+                fontFamily: "var(--font-instrument-sans), sans-serif",
+              },
+              classNames: {
+                title: "font-semibold text-sm",
+                description: "text-xs text-ink-muted!",
+                closeButton:
+                  "bg-ink-surface! text-ink-muted! border-ink-border! hover:text-on-ink-black!",
+                success: "border-dusty-teal!",
+                error: "border-red-500!",
+              },
+            }}
+          />
+        </AuthProvider>
+      </body>
     </html>
   );
 }

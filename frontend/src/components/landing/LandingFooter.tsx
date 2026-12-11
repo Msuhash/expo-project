@@ -43,6 +43,12 @@ export function LandingFooter() {
             About
           </a>
           <Link
+            href="/public/expos"
+            className="font-label text-label-lg text-ink-black hover:text-dusty-teal-deep transition-colors duration-150 ease-out"
+          >
+            Explore Expos
+          </Link>
+          <Link
             href="/login"
             className="font-label text-label-lg text-ink-black hover:text-dusty-teal-deep transition-colors duration-150 ease-out"
           >
